@@ -1,4 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("LibraryContext") ?? throw new InvalidOperationException("Connection string 'LibraryContext' not found.");
+
+builder.Services.AddDbContext<LibraryContext>(options => options.UseSqlServer(connectionString));
 
 builder.Services.AddControllersWithViews();
 
