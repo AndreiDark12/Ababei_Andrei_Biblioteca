@@ -1,0 +1,23 @@
+﻿@model IEnumerable<BibliotecaCSharp.Models.Book>
+
+<h2>Catalogul Bibliotecii</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Titlu</th>
+            <th>Autor</th>
+            <th>Preț</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var b in Model)
+        {
+            <tr>
+                <td>@b.Title</td>
+                <td>@b.Author</td>
+                <td>@b.Price lei</td>
+            </tr>
+        }
+    </tbody>
+</table>
