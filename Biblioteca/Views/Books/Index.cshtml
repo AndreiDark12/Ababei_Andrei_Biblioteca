@@ -1,0 +1,68 @@
+@model PaginatedList<BookListItem>
+@{ ViewData["Title"] = "Catalog"; }
+<h1>Catalog</h1>
+<p><a asp-action="Create">Carte nouă</a></p>
+
+<form asp-action="Index" method="get" class="mb-3">
+    Caută după titlu:
+    <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" />
+    Gen:
+    <select name="genreId" asp-items="ViewBag.GenreFilter">
+        <option value="">Toate</option>
+    </select>
+    <input type="hidden" name="sortOrder" value="@ViewData["CurrentSort"]" />
+    <button type="submit" class="btn btn-primary btn-sm">Caută</button>
+    <a asp-action="Index">Toată lista</a>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["TitleSortParm"]"
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-genreId="@ViewData["CurrentGenre"]">Titlu</a></th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["AuthorSortParm"]"
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-genreId="@ViewData["CurrentGenre"]">Autor</a></th>
+            <th>Gen</th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["PriceSortParm"]"
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-genreId="@ViewData["CurrentGenre"]">Preț</a></th>
+            <th>Comenzi</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Title</td>
+            <td>@item.Author</td>
+            <td>@item.Genre</td>
+            <td>@item.Price.ToString("0.00")</td>
+            <td>@item.Orders</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.ID">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.ID">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.ID">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@{
+    var prevDisabled = Model.HasPreviousPage ? "" : "disabled";
+    var nextDisabled = Model.HasNextPage ? "" : "disabled";
+}
+<a asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]"
+   asp-route-pageNumber="@(Model.PageIndex - 1)"
+   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+   asp-route-genreId="@ViewData["CurrentGenre"]"
+   class="btn btn-outline-primary @prevDisabled">Înapoi</a>
+<a asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]"
+   asp-route-pageNumber="@(Model.PageIndex + 1)"
+   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+   asp-route-genreId="@ViewData["CurrentGenre"]"
+   class="btn btn-outline-primary @nextDisabled">Înainte</a>
+<span class="ms-2">Pagina @Model.PageIndex din @Model.TotalPages</span>

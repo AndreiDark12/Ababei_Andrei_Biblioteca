@@ -1,0 +1,54 @@
+@model Biblioteca.Models.Author
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Author</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.FirstName)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.FirstName)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.LastName)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.LastName)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.FullName)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(m => m.FullName)
+        </dd>
+        <dt class = "col-sm-2">Total comenzi</dt>
+        <dd class = "col-sm-10">@ViewData["TotalOrders"]</dd>
+        <dt class = "col-sm-2">Genuri distincte</dt>
+        <dd class = "col-sm-10">@ViewData["DistinctGenres"]</dd>
+    </dl>
+
+    <h4>Cărți</h4>
+    <table class="table table-sm">
+        <tr><th>Titlu</th><th>Gen</th><th>Preț</th><th>Comenzi</th></tr>
+        @foreach (var b in (List<BookListItem>)ViewData["Books"]!)
+        {
+            <tr>
+                <td><a asp-controller="Books" asp-action="Details" asp-route-id="@b.ID">@b.Title</a></td>
+                <td>@b.Genre</td>
+                <td>@b.Price.ToString("0.00")</td>
+                <td>@b.Orders</td>
+            </tr>
+        }
+    </table>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.ID">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>
