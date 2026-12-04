@@ -9,9 +9,12 @@ using Microsoft.EntityFrameworkCore;
 using Biblioteca.Data;
 using Biblioteca.Models;
 using Biblioteca.ViewModels;
+using Microsoft.Extensions.ML;
 
 namespace Biblioteca.Controllers
 {
+    public record SuggestGenreRequest(string Description);
+
     public class BooksController : Controller
     {
         private readonly LibraryContext _context;
@@ -21,6 +24,18 @@ namespace Biblioteca.Controllers
         {
             _context = context;
             _logger = logger;
+        }
+
+        [HttpPost]
+        public IActionResult SuggestGenre([FromBody] SuggestGenreRequest req,
+            [FromServices] PredictionEnginePool<BookText, GenrePrediction> pool)
+        {
+            if (string.IsNullOrWhiteSpace(req.Description))
+                return BadRequest("Descrierea este goală.");
+
+            var prediction = pool.Predict("GenreClassifier",
+                new BookText { Description = req.Description });
+            return Json(new { genre = prediction.Genre, confidence = prediction.Score.Max() });
         }
 
         // GET: Books

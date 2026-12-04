@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -21,12 +21,17 @@
     <PackageReference Include="Microsoft.Extensions.ML" Version="6.0.0" />
     <PackageReference Include="Microsoft.ML.Recommender" Version="0.24.0" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.3" />
+    <PackageReference Include="NuGet.Packaging" Version="8.0.0" />
+    <PackageReference Include="NuGet.Protocol" Version="8.0.0" />
     <PackageReference Include="OllamaSharp" Version="5.5.2" />
-    <PackageReference Include="Scalar.AspNetCore" Version="3.4.1" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="MLModels/BookRecommender.zip">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MLModels/GenreClassifier.zip">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

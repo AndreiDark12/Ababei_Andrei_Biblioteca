@@ -74,3 +74,12 @@ GET {{host}}/api/v2/ask?q=Ce cărți de Liviu Rebreanu aveți în bibliotecă ș
 
 ### 14b. Pitch pentru cartea 37 (Experimentul 2)
 POST {{host}}/api/v2/books/37/pitch
+
+### Recomandări pentru cititori (Misiunea 3)
+GET {{host}}/api/v2/readers/5/recommendations
+
+### Primele 3 recomandări
+GET {{host}}/api/v2/readers/5/recommendations?top=3
+
+### Cititor nou, fără istoric
+GET {{host}}/api/v2/readers/999/recommendations
