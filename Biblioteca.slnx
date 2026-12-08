@@ -2,4 +2,5 @@
   <Project Path="Biblioteca.ML.Genre/Biblioteca.ML.Genre.csproj" />
   <Project Path="Biblioteca.ML.Training/Biblioteca.ML.Training.csproj" />
   <Project Path="Biblioteca/Biblioteca.csproj" />
+  <Project Path="Biblioteca.Client/Biblioteca.Client.csproj" />
 </Solution>

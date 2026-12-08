@@ -15,6 +15,8 @@ builder.Services.AddDbContext<LibraryContext>(options =>
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddGrpc();
+builder.Services.AddScoped<RecommendationService>();
 builder.Services.AddScoped<RecommenderTrainer>();
 builder.Services.AddValidation();   // validare automată pentru Minimal API
 builder.Services.AddOpenApi();
@@ -38,6 +40,7 @@ builder.Services
 
 var app = builder.Build();
 app.MapLibraryApi();
+app.MapGrpcService<RecommenderGrpcService>();
 
 app.MapPost("/api/v2/books/{id:int}/pitch", async (int id, LibraryContext db, IChatClient ai) =>
 {
@@ -59,55 +62,11 @@ app.MapGet("/api/v2/ask", async (string q, IChatClient ai) =>
     (await ai.GetResponseAsync(q)).Text);
 
 app.MapGet("/api/v2/readers/{id:int}/recommendations",
-    async (int id, int? top, LibraryContext db,
-           PredictionEnginePool<BookRating, BookRatingPrediction> pool) =>
+    async (int id, int? top, RecommendationService recommendations, CancellationToken ct) =>
     {
-        var take = Math.Clamp(top ?? 5, 1, 20);
-
-        var ratedBookIds = await db.Rating
-            .Where(r => r.ReaderId == id)
-            .Select(r => r.BookID)
-            .ToListAsync();
-
-        var candidates = await db.Book.AsNoTracking()
-            .Where(book => !ratedBookIds.Contains(book.ID))
-            .Select(book => new { book.ID, book.Title })
-            .ToListAsync();
-
-        var recommendations = candidates
-            .Select(book => new RecommendationDto(book.ID, book.Title,
-                pool.Predict("BookRecommender", new BookRating
-                {
-                    UserId = id,
-                    BookId = book.ID
-                }).Score, false))
-            .Where(recommendation => !float.IsNaN(recommendation.Score))
-            .OrderByDescending(recommendation => recommendation.Score)
-            .Take(take)
-            .ToList();
-
-        if (recommendations.Count == 0)
-        {
-            var ratingStats = await db.Rating.AsNoTracking()
-                .GroupBy(rating => rating.BookID)
-                .Select(group => new
-                {
-                    BookId = group.Key,
-                    Count = group.Count(),
-                    Average = group.Average(rating => (double)rating.Stars)
-                })
-                .ToDictionaryAsync(stat => stat.BookId);
-
-            recommendations = candidates
-                .Where(book => ratingStats.TryGetValue(book.ID, out var stat) && stat.Count >= 2)
-                .Select(book => new RecommendationDto(book.ID, book.Title,
-                    (float)ratingStats[book.ID].Average, true))
-                .OrderByDescending(recommendation => recommendation.Score)
-                .Take(take)
-                .ToList();
-        }
-
-        return TypedResults.Ok(recommendations);
+        var list = await recommendations.RecommendAsync(id, top ?? 5, ct);
+        return TypedResults.Ok(list.Select(r =>
+            new RecommendationDto(r.BookId, r.Title, r.Score, r.Fallback)));
     })
     .WithTags("Recomandări");
 
