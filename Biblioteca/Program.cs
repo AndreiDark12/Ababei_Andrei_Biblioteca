@@ -37,8 +37,11 @@ builder.Services
     .FromFile(modelName: "GenreClassifier",
               filePath: "MLModels/GenreClassifier.zip",
               watchForChanges: true);
-
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 var app = builder.Build();
+app.MapMcp("/mcp");
 app.MapLibraryApi();
 app.MapGrpcService<RecommenderGrpcService>();
 
