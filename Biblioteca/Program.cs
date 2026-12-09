@@ -40,6 +40,10 @@ builder.Services
 builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithToolsFromAssembly();
+// Index vectorial pentru regulament și descrierile cărților (Laboratorul 8).
+builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
+    new OllamaApiClient(new Uri("http://localhost:11434"), "embeddinggemma"));
+builder.Services.AddSingleton<DocumentIndex>();
 var app = builder.Build();
 app.MapMcp("/mcp");
 app.MapLibraryApi();
@@ -84,6 +88,14 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
     db.Database.Migrate();
     LibrarySeed.Seed(db);
+}
+
+// Construim indexul RAG după migrarea și popularea bazei de date.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
+    var index = app.Services.GetRequiredService<DocumentIndex>();
+    await index.BuildAsync(db, Path.Combine(app.Environment.ContentRootPath, "Docs", "regulament.md"));
 }
 
 // Configure the HTTP request pipeline.

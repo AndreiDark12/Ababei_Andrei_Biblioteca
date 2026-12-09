@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="Biblioteca.Agent/Biblioteca.Agent.csproj" Id="687b9341-f9b7-41b1-a329-958c1b6ca026" />
   <Project Path="Biblioteca.Client/Biblioteca.Client.csproj" />
+  <Project Path="Biblioteca.Embeddings/Biblioteca.Embeddings.csproj" />
   <Project Path="Biblioteca.ML.Genre/Biblioteca.ML.Genre.csproj" />
   <Project Path="Biblioteca.ML.Training/Biblioteca.ML.Training.csproj" />
   <Project Path="Biblioteca/Biblioteca.csproj" />

@@ -13,4 +13,10 @@
     <PackageReference Include="ModelContextProtocol" Version="2.4.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="eval.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
