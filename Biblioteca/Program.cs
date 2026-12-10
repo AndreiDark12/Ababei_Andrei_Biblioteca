@@ -24,6 +24,8 @@ builder.Services.AddOpenApi();
 // Ollama ascultă local, pe portul 11434; numele modelului este cel din ollama list
 IChatClient chat = new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2");
 builder.Services.AddChatClient(chat);
+builder.Services.AddKeyedSingleton<IChatClient>("ollama",
+    new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2"));
 
 // Modelul ML.NET de recomandări (antrenat în Biblioteca.ML.Training)
 builder.Services
