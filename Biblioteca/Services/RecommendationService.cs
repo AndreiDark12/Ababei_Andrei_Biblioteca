@@ -47,7 +47,7 @@ public class RecommendationService(
         // cold start: cele mai bine evaluate cărți, cu cel puțin MinRatings evaluări
         var popular = await db.Rating
             .GroupBy(r => r.BookID)
-            .Where(g => g.Count() >= MinRatings)
+            .Where(g => g.Count() >= MinRatings && !rated.Contains(g.Key))
             .Select(g => new { BookID = g.Key, Avg = g.Average(r => r.Stars) })
             .OrderByDescending(x => x.Avg)
             .Take(n)
